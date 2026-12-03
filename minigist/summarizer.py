@@ -1,11 +1,9 @@
-from typing import Any, cast
+from typing import Any
 
 from openai import AsyncOpenAI
 from openai.types.chat import (
     ChatCompletion,
     ChatCompletionMessageParam,
-    ChatCompletionSystemMessageParam,
-    ChatCompletionUserMessageParam,
 )
 from openai.types.shared_params.response_format_json_schema import ResponseFormatJSONSchema
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
@@ -61,18 +59,9 @@ class Summarizer:
             }
 
             messages: list[ChatCompletionMessageParam] = [
-                cast(
-                    ChatCompletionSystemMessageParam,
-                    {"role": "system", "content": FIXED_SYSTEM_PROMPT},
-                ),
-                cast(
-                    ChatCompletionSystemMessageParam,
-                    {"role": "system", "content": prompt},
-                ),
-                cast(
-                    ChatCompletionUserMessageParam,
-                    {"role": "user", "content": article_text},
-                ),
+                {"role": "system", "content": FIXED_SYSTEM_PROMPT},
+                {"role": "system", "content": prompt},
+                {"role": "user", "content": article_text},
             ]
 
             if self.is_openrouter:
