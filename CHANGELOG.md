@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.9.9](https://github.com/eikendev/minigist/compare/v0.9.8...v0.9.9) (2026-12-05)
+
+
+### Build
+
+* **actions:** bump zizmorcore/zizmor-action ([#69](https://github.com/eikendev/minigist/issues/69)) ([5ad8874](https://github.com/eikendev/minigist/commit/5ad8874c24b4c7d7bc854f09c23e22e312524259))
+* **python:** bump anyio to 4.16.0 ([6d9d943](https://github.com/eikendev/minigist/commit/6d9d94383a8e98e64bc71355375b70b762e39db8))
+* **python:** bump the python-dependencies group with 4 updates ([#70](https://github.com/eikendev/minigist/issues/70)) ([3abcc14](https://github.com/eikendev/minigist/commit/3abcc14f567cbab313514ece47ce40e3d99e1679))
+* **python:** bump the python-dependencies group with 6 updates ([#66](https://github.com/eikendev/minigist/issues/66)) ([9caf417](https://github.com/eikendev/minigist/commit/9caf41788121347ab741d36eea1b1a0b0f086ee3))
+* **python:** bump the python-dependencies group with 7 updates ([#68](https://github.com/eikendev/minigist/issues/68)) ([cffaaf4](https://github.com/eikendev/minigist/commit/cffaaf41f9de6db198751775da1ab38ac8221970))
+* replace pyrefly with ty ([fbcc713](https://github.com/eikendev/minigist/commit/fbcc713150d75194b0679aad48b1edfdb2dac090))
+
 ## [0.9.8](https://github.com/eikendev/minigist/compare/v0.9.7...v0.9.8) (2026-11-14)
 
 
