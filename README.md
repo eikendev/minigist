@@ -93,6 +93,11 @@ prompts:
     prompt: "Generate an executive summary of the provided article."
   - id: "deep-dive"
     prompt: "Extract the nuanced arguments and counterpoints."
+  # Alternatively, load the prompt text from a file. Relative paths are
+  # resolved against the directory containing this config file.
+  # A prompt must not set both "prompt" and "prompt_file".
+  - id: "security"
+    prompt_file: "prompts/security.md"
 
 # minigist always appends a fixed system instruction that enforces JSON output
 # and requires summary_markdown to be Markdown. This cannot be overridden.

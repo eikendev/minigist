@@ -4,7 +4,8 @@ from unittest.mock import mock_open, patch
 import pytest
 import yaml
 
-from minigist.config import AppConfig, load_app_config, load_config_from_file
+from minigist.config import AppConfig, PromptConfig, load_app_config, load_config_from_file
+from minigist.constants import DEFAULT_PROMPT
 from minigist.exceptions import ConfigError
 
 
@@ -66,3 +67,90 @@ def test_load_app_config_config_error():
         pytest.raises(ConfigError, match="No valid config file found"),
     ):
         load_app_config(Path("some/path"))
+
+
+def _write_config(directory: Path, config_dict: dict) -> Path:
+    config_path = directory / "config.yaml"
+    config_path.write_text(yaml.dump(config_dict))
+    return config_path
+
+
+def test_load_app_config_reads_relative_prompt_file(valid_config_dict, tmp_path):
+    prompts_dir = tmp_path / "prompts"
+    prompts_dir.mkdir()
+    (prompts_dir / "security.md").write_text("Summarize security impact.\n")
+    valid_config_dict["prompts"] = [{"id": "default", "prompt_file": "prompts/security.md"}]
+    config_path = _write_config(tmp_path, valid_config_dict)
+
+    result = load_app_config(config_path)
+
+    assert result.prompts[0].prompt == "Summarize security impact.\n"
+
+
+def test_load_app_config_reads_absolute_prompt_file(valid_config_dict, tmp_path):
+    prompt_path = tmp_path / "elsewhere" / "prompt.md"
+    prompt_path.parent.mkdir()
+    prompt_path.write_text("Absolute prompt")
+    config_dir = tmp_path / "config"
+    config_dir.mkdir()
+    valid_config_dict["prompts"] = [{"id": "default", "prompt_file": str(prompt_path)}]
+    config_path = _write_config(config_dir, valid_config_dict)
+
+    result = load_app_config(config_path)
+
+    assert result.prompts[0].prompt == "Absolute prompt"
+
+
+def test_load_app_config_keeps_inline_prompt_alongside_prompt_file(valid_config_dict, tmp_path):
+    (tmp_path / "other.md").write_text("From file")
+    valid_config_dict["prompts"] = [
+        {"id": "default", "prompt": "Inline"},
+        {"id": "other", "prompt_file": "other.md"},
+    ]
+    config_path = _write_config(tmp_path, valid_config_dict)
+
+    result = load_app_config(config_path)
+
+    assert [p.prompt for p in result.prompts] == ["Inline", "From file"]
+
+
+def test_load_app_config_rejects_prompt_and_prompt_file(valid_config_dict, tmp_path):
+    (tmp_path / "prompt.md").write_text("From file")
+    valid_config_dict["prompts"] = [{"id": "default", "prompt": "Inline", "prompt_file": "prompt.md"}]
+    config_path = _write_config(tmp_path, valid_config_dict)
+
+    with pytest.raises(ConfigError, match="Prompt 'default' must not set both 'prompt' and 'prompt_file'"):
+        load_app_config(config_path)
+
+
+def test_load_app_config_missing_prompt_file(valid_config_dict, tmp_path):
+    valid_config_dict["prompts"] = [{"id": "default", "prompt_file": "missing.md"}]
+    config_path = _write_config(tmp_path, valid_config_dict)
+
+    with pytest.raises(ConfigError, match="Could not read prompt file for prompt 'default'"):
+        load_app_config(config_path)
+
+
+def test_load_app_config_prompt_file_is_directory(valid_config_dict, tmp_path):
+    (tmp_path / "prompts").mkdir()
+    valid_config_dict["prompts"] = [{"id": "default", "prompt_file": "prompts"}]
+    config_path = _write_config(tmp_path, valid_config_dict)
+
+    with pytest.raises(ConfigError, match="Could not read prompt file"):
+        load_app_config(config_path)
+
+
+def test_load_app_config_empty_prompt_file(valid_config_dict, tmp_path):
+    (tmp_path / "empty.md").write_text("  \n")
+    valid_config_dict["prompts"] = [{"id": "default", "prompt_file": "empty.md"}]
+    config_path = _write_config(tmp_path, valid_config_dict)
+
+    with pytest.raises(ConfigError, match="Prompt file for prompt 'default' is empty"):
+        load_app_config(config_path)
+
+
+def test_prompt_config_defaults_without_prompt_or_prompt_file():
+    prompt = PromptConfig(id="default")
+
+    assert prompt.prompt == DEFAULT_PROMPT
+    assert prompt.prompt_file is None

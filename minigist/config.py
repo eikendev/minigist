@@ -105,6 +105,10 @@ class ScrapingConfig(BaseModel):
 class PromptConfig(BaseModel):
     id: str = Field(..., description="Identifier for the prompt.")
     prompt: str = Field(DEFAULT_PROMPT, description="Prompt text to guide summarization.")
+    prompt_file: Path | None = Field(
+        None,
+        description="Path to a file holding the prompt text, resolved relative to the config file.",
+    )
 
 
 class TargetConfig(BaseModel):
@@ -180,6 +184,7 @@ def load_app_config(config_path_option: Path | None = None) -> AppConfig:
         raise ConfigError("Invalid or incomplete configuration") from e
 
     _validate_app_config(app_config)
+    _load_prompt_files(app_config, config_file.parent)
 
     if app_config.fetch.limit is not None and app_config.fetch.limit < DEFAULT_FETCH_LIMIT:
         logger.warning(
@@ -201,6 +206,28 @@ def _apply_env_overrides(config_data: dict) -> None:
         config_data.setdefault("llm", {})["api_key"] = llm_key
 
 
+def _load_prompt_files(app_config: AppConfig, base_dir: Path) -> None:
+    """Load each prompt_file into its prompt, resolving relative paths against base_dir."""
+    for prompt in app_config.prompts:
+        if prompt.prompt_file is None:
+            continue
+
+        path = prompt.prompt_file if prompt.prompt_file.is_absolute() else base_dir / prompt.prompt_file
+
+        try:
+            text = path.read_text(encoding="utf-8")
+        except (OSError, UnicodeDecodeError) as e:
+            logger.error("Error reading prompt file", prompt_id=prompt.id, path=str(path), error=str(e))
+            raise ConfigError(f"Could not read prompt file for prompt '{prompt.id}'") from e
+
+        if not text.strip():
+            logger.error("Prompt file is empty", prompt_id=prompt.id, path=str(path))
+            raise ConfigError(f"Prompt file for prompt '{prompt.id}' is empty")
+
+        prompt.prompt = text
+        logger.debug("Loaded prompt file", prompt_id=prompt.id, path=str(path))
+
+
 def _validate_app_config(app_config: AppConfig) -> None:
     if not app_config.prompts:
         logger.error("Validation failed: no prompts configured")
@@ -210,6 +237,11 @@ def _validate_app_config(app_config: AppConfig) -> None:
     if len(prompt_ids) != len(set(prompt_ids)):
         logger.error("Validation failed: duplicate prompt IDs detected")
         raise ConfigError("Prompt IDs must be unique")
+
+    for prompt in app_config.prompts:
+        if "prompt" in prompt.model_fields_set and prompt.prompt_file is not None:
+            logger.error("Validation failed: prompt sets both prompt and prompt_file", prompt_id=prompt.id)
+            raise ConfigError(f"Prompt '{prompt.id}' must not set both 'prompt' and 'prompt_file'")
 
     if app_config.default_prompt_id and app_config.default_prompt_id not in prompt_ids:
         logger.error(
