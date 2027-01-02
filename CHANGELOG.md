@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.10.1](https://github.com/eikendev/minigist/compare/v0.10.0...v0.10.1) (2027-01-02)
+
+
+### Build
+
+* **python:** bump the python-dependencies group with 5 updates ([#75](https://github.com/eikendev/minigist/issues/75)) ([e3f81e9](https://github.com/eikendev/minigist/commit/e3f81e9278b0718acaec4b2f7b43f53dfdf19321))
+* **python:** bump the python-dependencies group with 7 updates ([#72](https://github.com/eikendev/minigist/issues/72)) ([2170685](https://github.com/eikendev/minigist/commit/2170685facdc075946df44f48b6886d1b8bb71e3))
+* **python:** bump the python-dependencies group with 7 updates ([#74](https://github.com/eikendev/minigist/issues/74)) ([78984bf](https://github.com/eikendev/minigist/commit/78984bf3bb2989b114c7b5b285450a5805ea21ac))
+
 ## [0.10.0](https://github.com/eikendev/minigist/compare/v0.9.8...v0.10.0) (2026-12-12)
 
 
